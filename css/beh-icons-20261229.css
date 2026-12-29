@@ -1,0 +1,29 @@
+/* ==========================================================================
+   2026-12-29 消费行为指标：三枚 PNG 图标改为纯代码内联 SVG（分辨率无关，LED 上不糊）
+   对应卡片：私域扫码沉淀（二维码+扫码线）/ 旗舰店女性成交（门店+定位针）/ 25-34岁种草增量（双人）
+   动效克制：扫码线 4.2s 往返、定位针圆点 4.8s 呼吸；空格暂停 / 减动效沿用全局规则。
+   ========================================================================== */
+.beh-card svg.ped{display:block;overflow:visible}
+.beh-card svg.ped .bi-scan{
+  animation:behScan 4.2s cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes behScan{
+  0%   { transform:translateY(0);    opacity:0; }
+  8%   { opacity:.9; }
+  46%  { transform:translateY(47px); opacity:.9; }
+  54%  { opacity:0; }
+  100% { transform:translateY(47px); opacity:0; }
+}
+.beh-card svg.ped .bi-pindot{
+  transform-box:fill-box; transform-origin:50% 50%;
+  animation:behPin 4.8s ease-in-out infinite;
+}
+@keyframes behPin{
+  0%,100% { transform:scale(1);    opacity:1; }
+  50%     { transform:scale(1.28); opacity:.78; }
+}
+@media (prefers-reduced-motion:reduce){
+  .beh-card svg.ped .bi-scan, .beh-card svg.ped .bi-pindot{ animation:none; }
+  .beh-card svg.ped .bi-scan{ opacity:.7; transform:translateY(20px); }
+}
+body.paused #board .beh-card svg.ped *{ animation-play-state:paused !important; }

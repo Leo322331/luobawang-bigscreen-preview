@@ -1,0 +1,41 @@
+/* ==========================================================================
+   2026-12-28 图标素材包替换（图标素材(1).rar → assets/icons/）
+   index.html 已把对应图标改为 <img> / SVG <image>，本文件只负责尺寸适配与外观，
+   不改任何面板布局坐标；引入顺序在 screensaver.css 之后（最后引入）。
+   对应关系：
+     品质认证   6 徽章  qc-fce / qc-fda / qc-trace / qc-fssc / qc-hazard / qc-halal
+     标题带     标题框贴图.png → title-bar.png（品质认证 docx：1299×50、不透明度 80%）
+     车间监控   车间监控.png → cam-monitor.png（78×42）
+     工艺流程   11 步图标 proc-*.png（槽位沿用蓝底屏原 x/y/w/h，xMidYMid meet 等比适配）
+                整包/整箱圆环内图 proc-zhengbao.png（105×76）/ proc-zhengxiang.png（111×78）
+     消费人群   人群/性别/复购 → cons-renqun / cons-xingbie / cons-fugou（52×63 槽位 48×48）
+     消费行为   私域/旗舰店/分布 → beh-siyu / beh-qijiandian / beh-fenbu（99×86 槽位 86×86）
+     工业旅游   「工业旅游 创新之星」标题原图 → ind-title.png（166×84）
+   ========================================================================== */
+
+/* ---- 面板标题带：改用 标题框贴图.png（按各面板宽度铺满；叠 20% 深色 ≈ 素材 80% 不透明度） ---- */
+.p-head{
+  background:
+    linear-gradient(rgba(4,10,34,.20),rgba(4,10,34,.20)),
+    url("../assets/icons/title-bar.png") 0 0/100% 100% no-repeat,
+    linear-gradient(180deg,#0c1f5c 0%,#0a1948 100%);
+}
+
+/* ---- 品质认证 6 徽章 PNG：沿用 .qc-badge 72×78 槽位，等比缩放（313×327 → 72×75.2） ---- */
+img.qc-badge{display:block;object-fit:contain}
+
+/* ---- 品质认证卡片铺满面板：行高 73→77、行距 8→12（对齐参考图 68..144 / 157..233，底部留白 21px），
+        消除第二行卡片下方原来 37px 的黑色空条（面板高 255 不变） ---- */
+.qc-grid{top:64px;grid-auto-rows:77px;gap:12px 14px}
+
+/* ---- 车间实时监控 图标 PNG：沿用 .cam-ico 92×46 槽位（78×42 → 85.4×46） ---- */
+img.cam-ico{display:block;object-fit:contain}
+
+/* ---- 工艺流程：整包/整箱圆环内图 ---- */
+.proc-ring-img{filter:drop-shadow(0 0 7px rgba(96,176,255,.50))}
+
+/* ---- 消费人群数据 KPI 卡图标：沿用 .ped 48×48 槽位（52×63 → 39.6×48） ---- */
+img.ped{display:block;object-fit:contain}
+
+/* ---- 工业旅游：标题原图（参考图位置 166×84） ---- */
+.ind-title-img{position:absolute;left:53px;top:250px;width:166px;height:84px;display:block;pointer-events:none}

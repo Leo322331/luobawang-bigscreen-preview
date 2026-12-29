@@ -1,0 +1,130 @@
+/* ==========================================================================
+   全屏动效统一层 · 2026-12-23（在 blue.css 之后引入，最后生效）
+   原则：少而大、慢而稳 —— 主循环 ≥ 6s；LED 上要看得出来；每块 1–2 个主效果。
+   沿用 blue.css 的全局开关：空格暂停（body.paused）、prefers-reduced-motion 冻结。
+   ========================================================================== */
+
+/* ---------------- 顶部标题：一道柔光从左到右掠过标题底板 ---------------- */
+.mega-head h1, .mega-head .mega-clock{ z-index:1; }
+.mega-head::after{
+  content:""; position:absolute; top:10px; bottom:10px; left:0; width:240px; z-index:0; pointer-events:none;
+  background:linear-gradient(100deg,transparent 0%,rgba(150,205,255,.14) 42%,rgba(225,242,255,.30) 50%,rgba(150,205,255,.14) 58%,transparent 100%);
+  transform:skewX(-24deg); opacity:0;
+  animation:mhSweep 9.5s cubic-bezier(.45,.05,.35,1) infinite;
+}
+@keyframes mhSweep{
+  0%{transform:translateX(330px) skewX(-24deg);opacity:0}
+  5%{opacity:1}
+  40%{transform:translateX(1560px) skewX(-24deg);opacity:1}
+  45%,100%{transform:translateX(1620px) skewX(-24deg);opacity:0}
+}
+
+/* ---------------- 品质认证：四种微动效放慢、统一节奏 ---------------- */
+.qc-orb{animation-duration:9.6s}            /* 轨道光点绕徽章 7.5s → 9.6s */
+.qc-badge{animation-duration:6.8s}          /* 徽章轻浮 5.2s → 6.8s */
+.qc-pill{animation-duration:5.8s}           /* 「已认证」呼吸 4.2s → 5.8s */
+.qc-card::after{animation-duration:11s}     /* 卡片扫光 7.5s → 11s（仍是 6 张错峰） */
+
+/* ---------------- 出厂合格率：100% 数字流光 + 节奏放慢 ---------------- */
+.qp-num b{
+  background-image:
+    linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.78) 50%,rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,#e4fff5 0%,#86f8d7 46%,#2ad8a6 100%);
+  background-size:280% 100%,100% 100%; background-repeat:no-repeat; background-position:140% 0,0 0;
+  animation:qpShine 6.8s cubic-bezier(.5,.05,.4,1) infinite;
+}
+.qp-num span{
+  background-image:
+    linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,#e4fff5 0%,#7ef5cf 55%,#2ad8a6 100%);
+  background-size:280% 100%,100% 100%; background-repeat:no-repeat; background-position:140% 0,0 0;
+  animation:qpShine 6.8s cubic-bezier(.5,.05,.4,1) infinite; animation-delay:.12s;
+}
+@keyframes qpShine{
+  0%,36%{background-position:140% 0,0 0}
+  70%,100%{background-position:-40% 0,0 0}
+}
+.qp-pulse,.pv-pulse{animation-duration:3.6s}   /* 末端脉冲环 2.6s → 3.6s */
+.qp-fill::after{animation-duration:4.6s}      /* 进度条圆点呼吸 3.2s → 4.6s */
+
+/* ---------------- 太阳能光伏板：云朵漂移 + 放慢 ---------------- */
+.pv-cloud{animation:pvCloud 20s ease-in-out infinite alternate}
+.pv-cloud.c2{animation-duration:26s; animation-direction:alternate-reverse}
+.pv-cloud.c3{animation-duration:23s; animation-delay:-6s}
+@keyframes pvCloud{ from{transform:translateX(-16px)} to{transform:translateX(16px)} }
+.pv-sheen{animation-duration:7.6s}            /* 阵列反光 6.2s → 7.6s */
+.pv-dash{animation-duration:3.4s}             /* 当前整点虚线 1.6s → 3.4s */
+
+/* ---------------- 工艺流程：11 节点 8.8s 一轮「巡检」依次点亮 ---------------- */
+.proc-node-pulse{animation-duration:8.8s}
+@keyframes nodePing{
+  0%{opacity:.95; transform:scale(.5)}
+  13%{opacity:0; transform:scale(2.3)}
+  100%{opacity:0; transform:scale(2.3)}
+}
+.proc-step-ico{animation-duration:7.2s}       /* 图标轻浮 4.8s → 7.2s */
+@keyframes icoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.proc-arrow{animation-duration:3.4s}          /* 虚线箭头 1.4s → 3.4s */
+.proc-ring-rot{animation-duration:30s}        /* 双环 26/30s → 30/36s */
+.proc-ring-rot2{animation-duration:36s}
+
+/* ---------------- 消费人群数据：排行条扫光自上而下阶梯扫过 ---------------- */
+.cons-bar i::after{animation-duration:6.8s}
+.cons-row:nth-child(1) .cons-bar i::after{animation-delay:0s}
+.cons-row:nth-child(2) .cons-bar i::after{animation-delay:.32s}
+.cons-row:nth-child(3) .cons-bar i::after{animation-delay:.64s}
+.cons-row:nth-child(4) .cons-bar i::after{animation-delay:.96s}
+.cons-row:nth-child(5) .cons-bar i::after{animation-delay:1.28s}
+.cons-row:nth-child(6) .cons-bar i::after{animation-delay:1.6s}
+.cons-row:nth-child(7) .cons-bar i::after{animation-delay:1.92s}
+
+/* ---------------- 消费行为指标：放慢 ---------------- */
+.beh-card .ped{animation-duration:7.2s}
+.beh-card::after{animation-duration:11.5s}
+
+/* ---------------- 文旅融合：地图缓慢呼吸 + 柔光掠过 + 暖色光环呼吸 + 金尘上浮 ---------------- */
+.tour-art .tour-map-img{
+  transform-origin:50% 52%; will-change:transform;
+  animation:tourBreath 26s ease-in-out infinite alternate;
+}
+@keyframes tourBreath{ from{transform:scale(1)} to{transform:scale(1.035)} }
+.tour-art::after{
+  content:""; position:absolute; top:-12%; bottom:-12%; left:0; width:24%; z-index:2; pointer-events:none;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,252,240,.22) 50%,transparent 100%);
+  transform:skewX(-18deg); opacity:0;
+  animation:tourSheen 11s cubic-bezier(.45,.05,.35,1) infinite;
+}
+@keyframes tourSheen{
+  0%{left:-30%;opacity:0}
+  5%{opacity:1}
+  40%{left:104%;opacity:1}
+  44%,100%{left:110%;opacity:0}
+}
+.tour-aura{
+  position:absolute; left:46%; top:58%; width:32%; height:54%; margin:-27% 0 0 -16%; z-index:1; pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,236,190,0) 34%,rgba(255,236,190,.30) 62%,rgba(255,214,140,.12) 82%,rgba(255,214,140,0) 100%);
+  animation:tourAura 8.5s ease-in-out infinite alternate;
+}
+@keyframes tourAura{ from{opacity:.35; transform:scale(.96)} to{opacity:.95; transform:scale(1.05)} }
+.tour-art .tm{
+  position:absolute; z-index:2; left:var(--x); top:var(--y); width:calc(var(--s,6px) * 1.6); height:calc(var(--s,6px) * 1.6);
+  margin-left:calc(var(--s,6px) * -0.8); border-radius:50%; pointer-events:none; opacity:0;
+  background:radial-gradient(circle,rgba(255,253,238,.95) 0%,rgba(255,228,150,.7) 42%,rgba(255,200,110,0) 72%);
+  animation:tmRise var(--dur,13s) ease-in-out infinite; animation-delay:var(--d,0s);
+}
+@keyframes tmRise{
+  0%{opacity:0; transform:translate3d(0,12px,0) scale(.7)}
+  18%{opacity:.9}
+  55%{opacity:.72}
+  100%{opacity:0; transform:translate3d(var(--dx,10px),-130px,0) scale(1.2)}
+}
+
+/* ---------------- 工业旅游：照片扫光 / 地图定位针放慢 ---------------- */
+.ind-photo::after{animation-duration:9s}
+.cnPin{animation-duration:4.6s}
+
+/* ---------------- 暂停 / 减少动态效果：补上伪元素（blue.css 的 #board * 通配不匹配 ::before/::after） ---------------- */
+body.paused #board *, body.paused #board *::before, body.paused #board *::after{ animation-play-state:paused !important; }
+@media (prefers-reduced-motion: reduce){
+  #board *, #board *::before, #board *::after{ animation:none !important; }
+}

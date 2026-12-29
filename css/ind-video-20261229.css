@@ -1,0 +1,18 @@
+/* ==========================================================================
+   2026-12-29 工业旅游 4 张体验卡：滚动照片 → 静态 4 张循环视频
+   - 去掉 motion-20261225.css 末尾的 indRoll 滚动（不再有 .ind-track / 复制套）
+   - .ind-cards 直接横排 4 张卡（222×4 + 36×3 = 996），取消左右渐隐遮罩
+   - 每个 .ind-photo 内是 <video muted loop autoplay playsinline>，object-fit:cover 铺满 222×98
+   ========================================================================== */
+.ind-cards{
+  display:flex; gap:36px; overflow:hidden;
+  -webkit-mask-image:none; mask-image:none;
+}
+.ind-card{ flex:none; width:222px; }
+.ind-photo video{
+  display:block; width:100%; height:100%;
+  object-fit:cover; object-position:50% 50%;
+  background:#0c1c50;
+}
+/* 视频画面已在动，原照片上的斜向扫光关掉 */
+.ind-photo::after{ display:none; }
