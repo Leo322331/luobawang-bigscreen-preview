@@ -514,16 +514,39 @@
   }
 
   /* ---------------- 文旅导览视频：自动播放 / 跟随空格暂停 / 被拦截时重试 ---------------- */
+  /* 2026-12-29 工业旅游 4 张体验卡视频：从左到右逐个播放，播完一张换下一张，第 4 张播完回到第 1 张 */
+  var indVids = $$('.ind-photo video');
+  var indCur = 0;
+  function indPlayCurrent() {
+    if (!indVids.length || reduced) return;
+    if (document.body.classList.contains('paused')) {
+      indVids.forEach(function (v) { try { v.pause(); } catch (e) {} });
+      return;
+    }
+    var cur = indVids[indCur] || indVids[0];
+    indVids.forEach(function (o) { if (o !== cur && !o.paused) { try { o.pause(); } catch (e) {} } });
+    if (cur.paused) {
+      if (cur.ended) { try { cur.currentTime = 0; } catch (e) {} }
+      var pi = cur.play(); if (pi && pi.catch) pi.catch(function () {});
+    }
+  }
+  function indNext() {
+    if (!indVids.length) return;
+    indCur = (indCur + 1) % indVids.length;
+    try { indVids[indCur].currentTime = 0; } catch (e) {}
+    indPlayCurrent();
+  }
+  indVids.forEach(function (v, i) {
+    try { v.loop = false; v.autoplay = false; } catch (e) {}
+    v.addEventListener('ended', function () { if (i === indCur) indNext(); });
+    v.addEventListener('error', function () { if (i === indCur) setTimeout(function () { if (i === indCur) indNext(); }, 800); });
+  });
+
   function syncTourVid() {
     if (reduced) return;
-    /* 2026-12-29 工业旅游 4 张体验卡视频：跟随空格暂停 / 被拦截时重试自动播放 */
-    var indVids = $$('.ind-photo video');
-    var isPaused = document.body.classList.contains('paused');
-    indVids.forEach(function (v) {
-      if (isPaused) { try { v.pause(); } catch (e) {} }
-      else if (v.paused) { var pi = v.play(); if (pi && pi.catch) pi.catch(function () {}); }
-    });
+    indPlayCurrent();
     if (!tourVid) return;
+    var isPaused = document.body.classList.contains('paused');
     if (isPaused) { try { tourVid.pause(); } catch (e) {} }
     else if (tourVid.paused) { var pr = tourVid.play(); if (pr && pr.catch) pr.catch(function () {}); }
   }
