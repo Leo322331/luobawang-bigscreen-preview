@@ -111,9 +111,11 @@
   }
 
   /* ==========================================================================
-     ② 出厂检测合格率曲线（原图样式：10–30 纵轴、20 金色虚线、青绿曲线 + 面积 + 末端光点）
+     ② 出厂检测合格率曲线（2026-12-30 按用户要求改为「直线」）
+       近 15 天（12/16–12/30）逐日合格率 100% 全线呈现：
+       纵轴 0–100%（75/50/25 虚线网格 + 0 基线），100% 处一条水平青绿主线
+       （渐变描边 + 辉光 + 下方面积渐变），15 颗逐日光点 + 流动光珠 + 末端呼吸光点
      ========================================================================== */
-  var QP_VALS = [20.8, 19.9, 19.8, 20.9, 22.9, 20.8, 16.9, 16.6, 19.8, 21.1, 19.2, 21.3, 25.3, 27.4, 25.9, 27.2];
   var qpCurveEl = null, qpPathLen = 0;
   function drawQpChart() {
     var host = $('#qpChart');
@@ -128,56 +130,52 @@
       '<radialGradient id="qpDotHalo"><stop offset="0" stop-color="#9dffdf" stop-opacity=".75"/><stop offset=".45" stop-color="#39dbb0" stop-opacity=".28"/><stop offset="1" stop-color="#39dbb0" stop-opacity="0"/></radialGradient>';
     svg.appendChild(defs);
 
-    var x0 = 443, x1 = 1262, yb = 266;
-    function Y(v) { return yb - (v - 10) * 8.925; }
-    // 横向网格
-    [30, 25, 15, 10].forEach(function (v) {
+    var x0 = 443, x1 = 1262, yb = 266, yt = 88;        // x 轴起止、0% 基线 y、100% 主线 y
+    function Y(v) { return yb - (yb - yt) * v / 100; }
+    // 横向网格：75 / 50 / 25 虚线 + 0 基线
+    [75, 50, 25].forEach(function (v) {
       svg.appendChild(el('line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), stroke: 'rgba(86,126,220,.5)', 'stroke-width': 1.4, 'stroke-dasharray': '7 7' }));
     });
-    svg.appendChild(el('line', { x1: x0, y1: Y(20), x2: x1, y2: Y(20), stroke: 'rgba(255,170,84,.62)', 'stroke-width': 1.6, 'stroke-dasharray': '9 7' }));
-    // 纵轴刻度
-    [30, 25, 20, 15, 10].forEach(function (v) {
-      txt(svg, 430, Y(v) + 8, String(v), { anchor: 'end', size: 22, weight: 500, fill: '#c9d6f0' });
+    svg.appendChild(el('line', { x1: x0, y1: Y(0), x2: x1, y2: Y(0), stroke: 'rgba(86,126,220,.6)', 'stroke-width': 1.4 }));
+    // 纵轴刻度 100 / 75 / 50 / 25 / 0（100 用青绿高亮）
+    [100, 75, 50, 25, 0].forEach(function (v) {
+      txt(svg, 430, Y(v) + 8, String(v), { anchor: 'end', size: 22, weight: v === 100 ? 700 : 500, fill: v === 100 ? '#8fffe0' : '#c9d6f0' });
     });
-    // 数据点
-    var n = QP_VALS.length;
-    var pts = QP_VALS.map(function (v, i) { return [x0 + (x1 - x0) * i / (n - 1), Y(v)]; });
-    var dLine = smoothPath(pts, 1);
-    // 面积
-    var dArea = dLine + ' L' + x1 + ',' + yb + ' L' + x0 + ',' + yb + ' Z';
+
+    // 直线：15 天逐日合格率全部 100%
+    var n = 15;
+    var xAt = function (i) { return x0 + (x1 - x0) * i / (n - 1); };
+    var dLine = 'M' + x0 + ',' + yt + ' H' + x1;
+    var dArea = dLine + ' V' + yb + ' H' + x0 + ' Z';
     svg.appendChild(el('path', { d: dArea, fill: 'url(#qpArea)', class: 'qp-area' }));
-    // 末端竖线
-    svg.appendChild(el('line', { x1: x1, y1: pts[n - 1][1], x2: x1, y2: yb, stroke: 'rgba(80,225,185,.35)', 'stroke-width': 2 }));
-    // 曲线
     qpCurveEl = el('path', { d: dLine, fill: 'none', stroke: 'url(#qpLine)', 'stroke-width': 3.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#qpGlow)', class: 'qp-line' });
     svg.appendChild(qpCurveEl);
     try { qpPathLen = qpCurveEl.getTotalLength(); } catch (e) { qpPathLen = 0; }
-    // 流动光珠（2026-12-25 加大，LED 上更易辨认）
+
+    // 流动光珠（沿直线从左到右 6.5s 循环）
     var bead = el('circle', { r: 6.2, fill: '#f4fffb', class: 'qp-bead', style: 'filter:drop-shadow(0 0 9px #7effd6)' });
     bead.setAttribute('opacity', '0');
     svg.appendChild(bead);
     qpBead = bead;
-    // 末端光点
-    var ex = pts[n - 1][0], ey = pts[n - 1][1];
+
+    // 15 颗逐日光点（12/16–12/30，每天一个 100% 光点）
+    for (var k = 0; k < n; k++) {
+      var xx = xAt(k);
+      svg.appendChild(el('circle', { cx: xx, cy: yt, r: 12, fill: 'url(#qpDotHalo)', opacity: '.55' }));
+      svg.appendChild(el('circle', { cx: xx, cy: yt, r: 4.6, fill: '#eafff8', style: 'filter:drop-shadow(0 0 6px #6effd4)' }));
+    }
+
+    // 末端光点（12/30）
+    var ex = x1, ey = yt;
     svg.appendChild(el('circle', { cx: ex, cy: ey, r: 30, fill: 'url(#qpDotHalo)' }));
     svg.appendChild(el('circle', { cx: ex, cy: ey, r: 15, fill: 'none', stroke: 'rgba(140,255,220,.7)', 'stroke-width': 1.6, class: 'qp-pulse', style: 'transform-origin:' + ex + 'px ' + ey + 'px' }));
     svg.appendChild(el('circle', { cx: ex, cy: ey, r: 8.5, fill: '#eafff8', style: 'filter:drop-shadow(0 0 8px #6effd4)' }));
-    // 横轴日期（每两天一个）
-    for (var k = 0; k < n; k += 2) {
-      var day = 16 + k;
-      var xx = x0 + (x1 - x0) * k / (n - 1);
+
+    // 横轴日期：12/16、12/18 … 12/30（每两天一个标签）
+    for (k = 0; k < n; k += 2) {
+      var xx2 = xAt(k);
       var anchor = k === 0 ? 'start' : (k === n - 1 ? 'end' : 'middle');
-      txt(svg, xx, 310, '12/' + day, { anchor: anchor, size: 22, weight: 500, fill: '#cdd9f2' });
-    }
-    // 入场描线
-    if (qpCurveEl && qpPathLen && !reduced) {
-      try {
-        var anim = qpCurveEl.animate(
-          [{ strokeDasharray: qpPathLen + ' ' + qpPathLen, strokeDashoffset: qpPathLen }, { strokeDasharray: qpPathLen + ' ' + qpPathLen, strokeDashoffset: 0 }],
-          { duration: 2000, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards', delay: 250 }
-        );
-        anim.onfinish = function () { qpCurveEl.removeAttribute('stroke-dasharray'); qpCurveEl.removeAttribute('stroke-dashoffset'); };
-      } catch (e) {}
+      txt(svg, xx2, 310, '12/' + (16 + k), { anchor: anchor, size: 22, weight: 500, fill: '#cdd9f2' });
     }
   }
   var qpBead = null, qpBeadPhase = 0;
