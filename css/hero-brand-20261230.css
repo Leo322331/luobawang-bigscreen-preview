@@ -53,9 +53,9 @@
 /* 金尘画布（js/blue.js drawHbFx：缓慢上升的金色/少量冷青光粒） */
 .hb-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
-/* ---------------- 居中主体：螺霸王 + 口号 + 三荣誉章 ---------------- */
-.hb-body{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding-top:0;box-sizing:border-box}
+/* ---------------- 居中主体：螺霸王 + 口号 + 三荣誉章（章下附尚普咨询注解） ---------------- */
+.hb-body{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding-top:64px;box-sizing:border-box}
 .hb-mark{font-size:264px;line-height:1;font-weight:900;letter-spacing:28px;padding-left:28px;
   background:linear-gradient(104deg,#ffe6a8 0%,#fff8e3 22%,#ffcf73 42%,#ffe9b0 58%,#e3962a 82%,#ffd98c 100%);
   background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -63,10 +63,12 @@
   animation:hbSheen 6.8s ease-in-out infinite}
 @keyframes hbSheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 
-.hb-sub{margin-top:32px;font-size:72px;line-height:1.25;font-weight:700;letter-spacing:16px;padding-left:16px;color:#fff;
+.hb-sub{margin-top:14px;font-size:72px;line-height:1.25;font-weight:700;letter-spacing:16px;padding-left:16px;color:#fff;
   text-shadow:0 3px 22px rgba(0,0,0,.7),0 0 38px rgba(90,205,245,.32)}
 
-.hb-honors{margin-top:46px;display:flex;gap:36px}
+/* 三列荣誉：每列 728 宽（3×728=2184，居中后左右各留 67.5，避开 .hero-brand 左右 2.2% 渐隐） */
+.hb-honors{margin-top:28px;display:flex;justify-content:center;width:100%}
+.hb-honor{flex:0 0 728px;display:flex;flex-direction:column;align-items:center}
 .hb-chip{display:flex;align-items:center;gap:17px;padding:26px 44px 26px 36px;border-radius:8px;
   border:2.5px solid rgba(255,206,120,.66);color:#ffdc92;font-size:42px;line-height:1.25;font-weight:700;letter-spacing:3.5px;
   background:linear-gradient(180deg,rgba(34,22,8,.72),rgba(8,16,28,.72));
@@ -77,6 +79,15 @@
 .hb-chip:nth-child(2)::before{animation-delay:-1.53s}
 .hb-chip:nth-child(3)::before{animation-delay:-3.07s}
 @keyframes hbDiamond{0%,100%{opacity:.7;box-shadow:0 0 10px rgba(255,190,90,.5)}50%{opacity:1;box-shadow:0 0 20px rgba(255,200,110,.95)}}
+
+/* 荣誉章下方注解（尚普咨询原文：标题行金色加粗 + 5 行数据来源/统计时间说明）
+   注解字号 26px（屏上约 13.4px）、行高 1.5；最长行「对比全国（不包括港澳台）范围内，线下全渠道市场表现，」
+   26 字 × 26 = 676，列宽 728 → 相邻两列最长行之间留 52px（屏上约 27px），不粘在一起 */
+.hb-note{margin-top:10px;text-align:center;font-size:26px;line-height:1.5;font-weight:500;letter-spacing:0;
+  color:#c9d9f0;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.hb-note p{margin:0}
+.hb-note .hb-nh{font-size:30px;line-height:1.35;font-weight:700;color:#ffd98e;margin-bottom:4px;
+  text-shadow:0 0 12px rgba(255,180,80,.28),0 1px 4px rgba(0,0,0,.6)}
 
 /* 入场错峰（对应旧幕 --d:80 / 240 / 420） */
 .hb-body>*{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
