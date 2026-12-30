@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="css/icons-20261228.css">
 <link rel="stylesheet" href="css/beh-icons-20261229.css">
 <link rel="stylesheet" href="css/ind-video-20261229.css">
+<link rel="stylesheet" href="css/hero-brand-20261230.css">
 <!-- ===================== 公共 SVG 定义 ===================== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -172,6 +173,29 @@
   <div class="hero">
     <img class="hero-img" src="assets/hero-blue.webp" alt="螺霸王螺蛳粉主视觉">
     <canvas class="hero-fx" id="heroFx"></canvas>
+    <!-- 2026-12-30 品牌主画面（客户截图还原：螺霸王 + 口号 + 三荣誉章 + 底部章节条）
+         与螺蛳粉插画每 60 秒交替：插画 → 品牌主画面 → 插画…（js/blue.js 计时，?hero=brand|bowl|off 预览） -->
+    <div class="hero-brand" id="heroBrand" aria-hidden="true">
+      <div class="hb-bg"></div>
+      <div class="hb-ring"></div>
+      <canvas class="hb-fx" id="hbFx"></canvas>
+      <div class="hb-body">
+        <div class="hb-mark">螺霸王</div>
+        <div class="hb-sub">一碗螺蛳粉 · 从柳州香飘世界</div>
+        <div class="hb-honors">
+          <span class="hb-chip">柳州市销量第一</span>
+          <span class="hb-chip">螺蛳粉出口额第一</span>
+          <span class="hb-chip">全国线下销量第一</span>
+        </div>
+      </div>
+      <div class="hb-rail">
+        <div class="hb-tabs">
+          <span class="hb-tab is-active"><i>01</i>品牌</span>
+          <span class="hb-tab"><i>02</i>一碗粉</span>
+        </div>
+        <div class="hb-bar"><b id="hbBar"></b></div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================== 左列 ① 品质认证 ===================== -->

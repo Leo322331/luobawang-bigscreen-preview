@@ -469,6 +469,76 @@
     hctx.globalCompositeOperation = 'source-over';
   }
 
+  /* ==========================================================================
+     中区主视觉 · 品牌主画面 ↔ 螺蛳粉插画 每 60 秒交替（2026-12-30 客户要求）
+       - 插画态：assets/hero-blue.png + #heroFx 常驻动效（以上不变）
+       - 品牌态：.hero-brand 层（深蓝底 + 金色螺霸王 + 口号 + 三荣誉章 + 底部章节条）
+       - 每态 60s 循环：插画（02 一碗粉）→ 品牌主画面（01 品牌）→ 插画…
+       - ?heroSec=N 改秒数（测试用）；?hero=brand 从品牌态开始；?hero=bowl 默认插画开始；?hero=off 关闭交替
+       - 空格暂停（body.paused）时计时冻结，恢复后接着走；品牌态下 #hbFx 画缓慢上升的金尘
+     ========================================================================== */
+  var heroEl = $('.hero'), hbEl = $('#heroBrand'), hbBar = $('#hbBar'), hbTabs = $$('.hb-tab');
+  var hbfx = $('#hbFx'), hbctx = null, hbParts = [];
+  var HERO_DUR = Math.max(3, parseFloat(params.get('heroSec')) || 60) * 1000;
+  var heroMode = (params.get('hero') || '').toLowerCase();
+  var HERO_ON = heroMode !== 'off';
+  var heroIdx = heroMode === 'brand' ? 1 : 0;   // 0 = 螺蛳粉插画  1 = 品牌主画面
+  var heroElapsed = 0, heroPrevNow = 0;          // 用真实时间计时（掉帧不拖慢 60s 节奏）
+
+  function hbRnd(a, b) { return a + Math.random() * (b - a); }
+  function initHbFx() {
+    if (!hbfx) return;
+    var W = 1160, H = 490;
+    hbfx.width = W; hbfx.height = H;
+    hbctx = hbfx.getContext('2d');
+    hbParts = [];
+    for (var i = 0; i < 40; i++) {
+      var z = hbRnd(0.35, 1);
+      hbParts.push({
+        x: hbRnd(60, W - 60), y: hbRnd(0, H),
+        vy: hbRnd(5, 13) * (0.5 + z * 0.6),
+        sway: hbRnd(10, 30), swf: hbRnd(0.25, 0.6), ph: hbRnd(0, 6.28),
+        r: 0.6 + z * 1.9, tw: hbRnd(0.5, 1.4), ph2: hbRnd(0, 6.28),
+        col: Math.random() < 0.18 ? '150,222,255' : (Math.random() < 0.5 ? '255,218,142' : '255,178,92')
+      });
+    }
+    if (reduced) drawHbFx(1.5, 0);
+  }
+  function drawHbFx(t, dt) {
+    if (!hbctx) return;
+    var W = hbfx.width, H = hbfx.height, i;
+    hbctx.clearRect(0, 0, W, H);
+    hbctx.globalCompositeOperation = 'lighter';
+    for (i = 0; i < hbParts.length; i++) {
+      var p = hbParts[i];
+      if (dt > 0) {
+        p.y -= p.vy * dt;
+        if (p.y < -14) { p.y = H + 14; p.x = hbRnd(60, W - 60); }
+      }
+      var px = p.x + Math.sin(t * p.swf * 6.2832 + p.ph) * p.sway;
+      var py = p.y;
+      // 上下边缘渐隐，避免颗粒突然出现/消失
+      var edge = Math.min(1, Math.min(py + 14, H + 14 - py) / 60);
+      var a = (0.16 + 0.42 * (0.5 + 0.5 * Math.sin(t * p.tw + p.ph2))) * edge * (0.45 + 0.55 * p.r);
+      var gr = p.r * 3.4;
+      var g = hbctx.createRadialGradient(px, py, 0, px, py, gr);
+      g.addColorStop(0, 'rgba(' + p.col + ',' + (a * 0.95).toFixed(3) + ')');
+      g.addColorStop(0.38, 'rgba(' + p.col + ',' + (a * 0.38).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + p.col + ',0)');
+      hbctx.fillStyle = g;
+      hbctx.beginPath(); hbctx.arc(px, py, gr, 0, 6.2832); hbctx.fill();
+      hbctx.fillStyle = 'rgba(255,250,235,' + (a * 0.8).toFixed(3) + ')';
+      hbctx.beginPath(); hbctx.arc(px, py, p.r * 0.5, 0, 6.2832); hbctx.fill();
+    }
+    hbctx.globalCompositeOperation = 'source-over';
+  }
+  function applyHeroState() {
+    if (!heroEl || !hbEl) return;
+    var brand = heroIdx === 1;
+    heroEl.classList.toggle('brand-on', brand);
+    for (var k = 0; k < hbTabs.length; k++) hbTabs[k].classList.toggle('is-active', k === (brand ? 0 : 1));
+  }
+
   /* ---------------- 主循环 ---------------- */
   var last = 0;
   function loop(now) {
@@ -479,7 +549,19 @@
     last = now;
     var paused = document.body.classList.contains('paused');
     var t = now / 1000;
+    if (!heroPrevNow) heroPrevNow = now;
     if (!paused) {
+      /* 中区主视觉：插画 ↔ 品牌主画面 每 HERO_DUR 切换一次；进度条同步 */
+      if (HERO_ON && heroEl && hbEl) {
+        heroElapsed += Math.min(5000, Math.max(0, now - heroPrevNow));
+        if (heroElapsed >= HERO_DUR) {
+          heroElapsed %= HERO_DUR;
+          heroIdx = (heroIdx + 1) % 2;
+          applyHeroState();
+        }
+        if (hbBar) hbBar.style.transform = 'scaleX(' + Math.min(1, heroElapsed / HERO_DUR).toFixed(4) + ')';
+      }
+      if (heroIdx === 1) drawHbFx(t, dt);
       drawHeroFx(t, dt);
       if (qpBead && qpCurveEl && qpPathLen) {
         qpBeadPhase = (qpBeadPhase + dt / 6.5) % 1;
@@ -499,6 +581,7 @@
         } catch (e) {}
       }
     }
+    heroPrevNow = now;   // 暂停时也刷新，恢复后不会补跳
   }
 
   /* ---------------- 工业旅游：三条连接线上叠加流动光段（CSS .ind-flow 负责动画） ---------------- */
@@ -588,6 +671,9 @@
     initIndFlow();
     initTourVid();
     initHeroFx();
+    initHbFx();
+    if (!HERO_ON) heroIdx = 0;   // ?hero=off：固定插画，不交替
+    applyHeroState();
     requestAnimationFrame(loop);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
