@@ -55,7 +55,7 @@
 
 /* ---------------- 居中主体：螺霸王 + 口号 + 三荣誉章（章下附尚普咨询注解） ---------------- */
 .hb-body{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-  padding-top:64px;box-sizing:border-box}
+  padding-top:126px;box-sizing:border-box}
 .hb-mark{font-size:264px;line-height:1;font-weight:900;letter-spacing:28px;padding-left:28px;
   background:linear-gradient(104deg,#ffe6a8 0%,#fff8e3 22%,#ffcf73 42%,#ffe9b0 58%,#e3962a 82%,#ffd98c 100%);
   background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -80,14 +80,14 @@
 .hb-chip:nth-child(3)::before{animation-delay:-3.07s}
 @keyframes hbDiamond{0%,100%{opacity:.7;box-shadow:0 0 10px rgba(255,190,90,.5)}50%{opacity:1;box-shadow:0 0 20px rgba(255,200,110,.95)}}
 
-/* 荣誉章下方注解（尚普咨询原文：标题行金色加粗 + 5 行数据来源/统计时间说明）
-   注解字号 26px（屏上约 13.4px）、行高 1.5；最长行「对比全国（不包括港澳台）范围内，线下全渠道市场表现，」
-   26 字 × 26 = 676，列宽 728 → 相邻两列最长行之间留 52px（屏上约 27px），不粘在一起 */
-.hb-note{margin-top:10px;text-align:center;font-size:26px;line-height:1.5;font-weight:500;letter-spacing:0;
-  color:#c9d9f0;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+/* 荣誉章下方注解（尚普咨询原文：标题行 + 5 行数据来源/统计时间说明）
+   2026-12-30 按用户要求「不突出」：字号改为整屏最小字号 13px（与品牌九宫格小字一致，设计像素），
+   颜色压暗为低对比灰蓝（正文 #7e91b0 / 标题 #9bafcc 加粗），去发光阴影，只作小字注解 */
+.hb-note{margin-top:14px;text-align:center;font-size:13px;line-height:1.6;font-weight:500;letter-spacing:0;
+  color:#7e91b0;text-shadow:none}
 .hb-note p{margin:0}
-.hb-note .hb-nh{font-size:30px;line-height:1.35;font-weight:700;color:#ffd98e;margin-bottom:4px;
-  text-shadow:0 0 12px rgba(255,180,80,.28),0 1px 4px rgba(0,0,0,.6)}
+.hb-note .hb-nh{font-size:13px;line-height:1.6;font-weight:700;color:#9bafcc;margin-bottom:2px;
+  text-shadow:none}
 
 /* 入场错峰（对应旧幕 --d:80 / 240 / 420） */
 .hb-body>*{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
