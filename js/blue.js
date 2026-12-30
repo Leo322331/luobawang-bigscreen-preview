@@ -617,10 +617,19 @@
     try { indVids[indCur].currentTime = 0; } catch (e) {}
     indPlayCurrent();
   }
+  // 2026-12-30 未播放时显示原四张照片封面：视频真正开始播放才给 .ind-photo 加 .is-playing（封面淡出），
+  // 暂停 / 播完 / 出错 / 清空时去掉（封面淡入回来）。只认当前张，避免旧视频迟到的 playing 事件误显示。
+  function indCover(v, on) {
+    var ph = v && v.parentNode;
+    if (ph && ph.classList && ph.classList.contains('ind-photo')) ph.classList.toggle('is-playing', !!on);
+  }
   indVids.forEach(function (v, i) {
     try { v.loop = false; v.autoplay = false; } catch (e) {}
-    v.addEventListener('ended', function () { if (i === indCur) indNext(); });
-    v.addEventListener('error', function () { if (i === indCur) setTimeout(function () { if (i === indCur) indNext(); }, 800); });
+    v.addEventListener('playing', function () { indCover(v, i === indCur && !v.paused && !v.ended); });
+    v.addEventListener('pause', function () { indCover(v, false); });
+    v.addEventListener('emptied', function () { indCover(v, false); });
+    v.addEventListener('ended', function () { indCover(v, false); if (i === indCur) indNext(); });
+    v.addEventListener('error', function () { indCover(v, false); if (i === indCur) setTimeout(function () { if (i === indCur) indNext(); }, 800); });
   });
 
   function syncTourVid() {

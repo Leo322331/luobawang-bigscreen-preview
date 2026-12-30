@@ -16,3 +16,14 @@
 }
 /* 视频画面已在动，原照片上的斜向扫光关掉 */
 .ind-photo::after{ display:none; }
+
+/* ---------------- 2026-12-30 未播放时用原四张照片当封面 ----------------
+   .ind-photo 内视频之上叠一张 img.ind-cover（assets/tour/{feiyi,workshop,dining,diy}.jpg，
+   即换视频前的那四张体验照片，object-position 仍走 blue.css 里按文件名设的规则）；
+   只有视频真正开始播放（playing 事件 → blue.js 给 .ind-photo 加 .is-playing）时封面淡出，
+   暂停 / 播完 / 出错 / 空格冻结 / 未轮到播放时封面淡入回来。原照片的 m25Zoom 缓慢推近照旧。 */
+.ind-photo img.ind-cover{
+  position:absolute; inset:0; z-index:2; opacity:1; pointer-events:none;
+  transition:opacity .45s ease;
+}
+.ind-photo.is-playing img.ind-cover{ opacity:0; }
